@@ -90,6 +90,11 @@ main{flex:1;padding:28px 32px;max-width:1180px}
 .cal-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .cal-toolbar select{padding:7px 10px;border:1px solid var(--line);border-radius:7px}
 .icon-btn{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:14px}
+#cal-multiselect-toggle.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+#cal-bulk-bar{display:flex;align-items:center;gap:10px;background:#EAF0F7;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;flex-wrap:wrap}
+#cal-bulk-count{font-size:12.5px;color:var(--primary);font-weight:600}
+#cal-bulk-bar select{padding:7px 10px;border:1px solid var(--line);border-radius:7px}
+.cal-cell.selected{outline:3px solid var(--primary);outline-offset:-3px}
 #calendar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .cal-month{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
 .cal-month h3{font-size:13px;margin-bottom:8px;color:var(--primary)}
@@ -279,6 +284,23 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:center}
         <button class="icon-btn" id="cal-prev">‹</button>
         <select id="cal-year"></select>
         <button class="icon-btn" id="cal-next">›</button>
+        <button type="button" class="btn-secondary" id="cal-multiselect-toggle">Chọn nhiều ngày</button>
+      </div>
+      <div id="cal-bulk-bar" class="hidden">
+        <span id="cal-bulk-count"></span>
+        <select id="cal-bulk-code">
+          <option value="auto">Trống (chưa đánh dấu)</option>
+          <option value="x">Làm văn phòng</option>
+          <option value="ct">Đi công tác</option>
+          <option value="n">Nghỉ</option>
+          <option value="b">Nghỉ bù</option>
+          <option value="le">Nghỉ lễ</option>
+          <option value="p">Nghỉ phép</option>
+          <option value="om">Nghỉ ốm</option>
+          <option value="hb">Khác (HB)</option>
+        </select>
+        <button type="button" class="btn-accent" id="cal-bulk-apply">Áp dụng</button>
+        <button type="button" class="btn-secondary" id="cal-bulk-clear">Bỏ chọn</button>
       </div>
       <div id="calendar-grid"></div>
     </section>
@@ -705,6 +727,9 @@ function findTripForDate(iso) {
   return state.trips.find(t => iso >= t.start && iso <= t.end);
 }
 
+let multiSelectMode = false;
+let selectedDates = new Set();
+
 function weekOfYear(date, refYear) {
   const jan1 = new Date(refYear, 0, 1);
   const jan1Monday = new Date(jan1);
@@ -739,7 +764,8 @@ function renderCalendar() {
           const fg = meta ? meta.text : '#B7BCC4';
           const border = meta ? 'none' : '1px solid var(--line)';
           const label = meta ? meta.label : 'Chưa đánh dấu';
-          cellsHtml += '<div class="cal-cell" data-date="' + iso + '" style="background:' + bg + ';color:' + fg + ';border:' + border + '" title="' + label + '">' + cursor.getDate() + '</div>';
+          const cls = 'cal-cell' + (selectedDates.has(iso) ? ' selected' : '');
+          cellsHtml += '<div class="' + cls + '" data-date="' + iso + '" style="background:' + bg + ';color:' + fg + ';border:' + border + '" title="' + label + '">' + cursor.getDate() + '</div>';
         } else {
           cellsHtml += '<div class="cal-cell empty"></div>';
         }
@@ -750,8 +776,51 @@ function renderCalendar() {
     grid.appendChild(monthEl);
   }
   grid.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
-    cell.addEventListener('click', () => openDayModal(cell.getAttribute('data-date')));
+    cell.addEventListener('click', () => {
+      const iso = cell.getAttribute('data-date');
+      if (multiSelectMode) {
+        if (selectedDates.has(iso)) selectedDates.delete(iso); else selectedDates.add(iso);
+        renderCalendar();
+        updateBulkBar();
+      } else {
+        openDayModal(iso);
+      }
+    });
   });
+}
+
+function toggleMultiSelect() {
+  multiSelectMode = !multiSelectMode;
+  document.getElementById('cal-multiselect-toggle').classList.toggle('active', multiSelectMode);
+  if (!multiSelectMode) selectedDates.clear();
+  updateBulkBar();
+  renderCalendar();
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('cal-bulk-bar');
+  if (!multiSelectMode) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  document.getElementById('cal-bulk-count').textContent = selectedDates.size > 0
+    ? 'Đã chọn ' + selectedDates.size + ' ngày'
+    : 'Bấm vào các ô trên lịch để chọn ngày';
+}
+
+function handleBulkApply() {
+  if (selectedDates.size === 0) { toast('Chưa chọn ngày nào trên lịch.', true); return; }
+  const code = document.getElementById('cal-bulk-code').value;
+  selectedDates.forEach(iso => setCode(iso, code));
+  saveState();
+  toast('Đã cập nhật ' + selectedDates.size + ' ngày.');
+  selectedDates.clear();
+  updateBulkBar();
+  renderCalendar();
+}
+
+function handleBulkClear() {
+  selectedDates.clear();
+  updateBulkBar();
+  renderCalendar();
 }
 
 function openDayModal(iso) {
@@ -1425,6 +1494,9 @@ function init() {
   document.getElementById('cal-year').addEventListener('change', renderCalendar);
   document.getElementById('cal-prev').addEventListener('click', () => shiftYear('cal-year', -1));
   document.getElementById('cal-next').addEventListener('click', () => shiftYear('cal-year', 1));
+  document.getElementById('cal-multiselect-toggle').addEventListener('click', toggleMultiSelect);
+  document.getElementById('cal-bulk-apply').addEventListener('click', handleBulkApply);
+  document.getElementById('cal-bulk-clear').addEventListener('click', handleBulkClear);
   document.getElementById('stats-year').addEventListener('change', renderStats);
   document.getElementById('log-year').addEventListener('change', renderLog);
   document.getElementById('log-search').addEventListener('input', renderLog);
