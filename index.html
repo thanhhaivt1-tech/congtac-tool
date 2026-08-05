@@ -18,7 +18,7 @@
   --accent:#E08A3C;
   --radius:10px;
   --shadow:0 1px 2px rgba(20,30,50,.06), 0 4px 14px rgba(20,30,50,.04);
-  --c-x:#3E7CB1; --c-n:#D7DBE2; --c-ct:#E08A3C; --c-b:#8B5FBF; --c-p:#4CA771; --c-om:#D9534F; --c-hb:#B08968;
+  --c-x:#3E7CB1; --c-n:#D7DBE2; --c-ct:#F43F5E; --c-b:#4CA771; --c-le:#E08A3C; --c-p:#8B5FBF; --c-om:#D9534F; --c-hb:#B08968;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.5}
@@ -93,8 +93,10 @@ main{flex:1;padding:28px 32px;max-width:1180px}
 #calendar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .cal-month{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
 .cal-month h3{font-size:13px;margin-bottom:8px;color:var(--primary)}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-grid{display:grid;grid-template-columns:34px repeat(7,1fr);gap:3px;align-items:center}
 .cal-dow{font-size:9.5px;text-align:center;color:var(--muted);font-weight:600;padding-bottom:2px}
+.cal-wn{font-size:8px;color:var(--muted);text-align:right;padding-right:3px;white-space:nowrap}
+.cal-wn-head{background:none}
 .cal-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:11px;font-family:'JetBrains Mono',monospace;cursor:pointer}
 .cal-cell.empty{background:none;cursor:default}
 .cal-cell:not(.empty):hover{outline:2px solid var(--primary);outline-offset:-2px}
@@ -112,7 +114,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 thead th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 10px}
 tbody td{padding:9px 10px;border-bottom:1px solid var(--line)}
 tbody tr:hover{background:#FAFBFC}
-td.num{font-family:'JetBrains Mono',monospace;text-align:right}
+td.num{font-family:'JetBrains Mono',monospace;text-align:center}
 .row-actions button{border:none;background:none;font-size:12px;font-weight:600;padding:4px 8px;border-radius:5px;cursor:pointer}
 .btn-edit{color:var(--primary)}
 .btn-edit:hover{background:#EAF0F7}
@@ -179,7 +181,7 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right}
     <section id="view-entry" class="view active">
       <div class="page-head">
         <h2 id="trip-form-title">Thêm chuyến công tác</h2>
-        <span class="sub">Các ngày trong khoảng chọn sẽ tự động đánh dấu là "Công tác"</span>
+        <span class="sub">Các ngày trong khoảng chọn sẽ tự động đánh dấu là "Đi công tác"</span>
       </div>
 
       <form id="trip-form" class="card">
@@ -239,10 +241,12 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right}
           <div class="field">
             <label for="q-code">Trạng thái</label>
             <select id="q-code">
-              <option value="auto">Mặc định (theo thứ trong tuần)</option>
-              <option value="x">Làm việc</option>
+              <option value="auto">Trống (chưa đánh dấu)</option>
+              <option value="x">Làm văn phòng</option>
+              <option value="ct">Đi công tác</option>
               <option value="n">Nghỉ</option>
-              <option value="b">Bận việc riêng</option>
+              <option value="b">Nghỉ bù</option>
+              <option value="le">Nghỉ lễ</option>
               <option value="p">Nghỉ phép</option>
               <option value="om">Nghỉ ốm</option>
               <option value="hb">Khác (HB)</option>
@@ -253,10 +257,11 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right}
           </div>
         </form>
         <div class="legend" style="margin-top:14px">
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--c-x)"></span>Làm việc</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--c-x)"></span>Làm văn phòng</div>
           <div class="legend-item"><span class="legend-swatch" style="background:var(--c-n)"></span>Nghỉ cuối tuần</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--c-ct)"></span>Công tác</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--c-b)"></span>Bận việc riêng</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--c-ct)"></span>Đi công tác</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--c-b)"></span>Nghỉ bù</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--c-le)"></span>Nghỉ lễ</div>
           <div class="legend-item"><span class="legend-swatch" style="background:var(--c-p)"></span>Nghỉ phép</div>
           <div class="legend-item"><span class="legend-swatch" style="background:var(--c-om)"></span>Nghỉ ốm</div>
           <div class="legend-item"><span class="legend-swatch" style="background:var(--c-hb)"></span>Khác (HB)</div>
@@ -291,7 +296,7 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right}
         <table>
           <thead><tr>
             <th>Người đi công tác</th><th>Từ ngày</th><th>Đến ngày</th><th>Số ngày</th>
-            <th>Lái xe</th><th>Nộp TT</th><th>Thanh toán</th><th>Chi phí</th><th></th>
+            <th>Lái xe</th><th>Nộp TT</th><th>Thanh toán</th><th>Chi phí</th><th>Nội dung công tác</th><th></th>
           </tr></thead>
           <tbody id="log-tbody"></tbody>
         </table>
@@ -305,6 +310,22 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right}
         <select id="stats-year"></select>
       </div>
       <div id="stats-summary"></div>
+      <div class="card">
+        <h3>Thống kê theo tháng</h3>
+        <p class="sub" style="display:block;margin-bottom:12px">
+          Ngày công lý thuyết = số ngày trong tháng trừ Thứ 7 &amp; Chủ nhật. Ngày công thực tế = số ngày ở trạng thái "Làm văn phòng" + "Đi công tác" + "Nghỉ bù".
+        </p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Tháng</th><th>Ngày công lý thuyết</th><th>Ngày công thực tế</th>
+            <th>Làm văn phòng</th><th>Nghỉ bù</th><th>Nghỉ lễ</th><th>Nghỉ phép</th><th>Nghỉ ốm</th>
+            <th>Đi công tác</th><th>Số chuyến</th><th>Chi phí</th>
+          </tr></thead>
+          <tbody id="stats-monthly-tbody"></tbody>
+        </table>
+        </div>
+      </div>
       <div class="card">
         <h3>Số ngày công tác theo người</h3>
         <div id="stats-bars"></div>
@@ -398,10 +419,12 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right}
     <div class="field">
       <label for="day-modal-code">Trạng thái</label>
       <select id="day-modal-code">
-        <option value="auto">Mặc định (theo thứ trong tuần)</option>
-        <option value="x">Làm việc</option>
+        <option value="auto">Trống (chưa đánh dấu)</option>
+        <option value="x">Làm văn phòng</option>
+        <option value="ct">Đi công tác</option>
         <option value="n">Nghỉ</option>
-        <option value="b">Bận việc riêng</option>
+        <option value="b">Nghỉ bù</option>
+        <option value="le">Nghỉ lễ</option>
         <option value="p">Nghỉ phép</option>
         <option value="om">Nghỉ ốm</option>
         <option value="hb">Khác (HB)</option>
@@ -423,15 +446,16 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:right}
 const STORAGE_KEY = 'vnpt_congtac_tracker_v1';
 const WEEKDAY_LABELS = ['T2','T3','T4','T5','T6','T7','CN']; // Mon..Sun
 const CODES = {
-  x:  { label: 'Làm việc',        color: '#3E7CB1', text: '#fff' },
+  x:  { label: 'Làm văn phòng',   color: '#3E7CB1', text: '#fff' },
   n:  { label: 'Nghỉ cuối tuần',  color: '#D7DBE2', text: '#3A4250' },
-  ct: { label: 'Công tác',        color: '#E08A3C', text: '#fff' },
-  b:  { label: 'Bận việc riêng',  color: '#8B5FBF', text: '#fff' },
-  p:  { label: 'Nghỉ phép',       color: '#4CA771', text: '#fff' },
+  ct: { label: 'Đi công tác',     color: '#F43F5E', text: '#fff' },
+  b:  { label: 'Nghỉ bù',         color: '#4CA771', text: '#fff' },
+  le: { label: 'Nghỉ lễ',         color: '#E08A3C', text: '#fff' },
+  p:  { label: 'Nghỉ phép',       color: '#8B5FBF', text: '#fff' },
   om: { label: 'Nghỉ ốm',         color: '#D9534F', text: '#fff' },
   hb: { label: 'Khác (HB)',       color: '#B08968', text: '#fff' },
 };
-const CODE_ORDER = ['x','n','ct','b','p','om','hb'];
+const CODE_ORDER = ['x','n','ct','b','le','p','om','hb'];
 
 let state = loadState();
 let editingTripId = null;
@@ -657,17 +681,21 @@ const VN_MONTHS = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Thán
   'Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
 
 function populateYearSelectors() {
-  const years = new Set();
   const now = new Date();
-  for (let y = 2018; y <= now.getFullYear() + 1; y++) years.add(y);
-  Object.keys(state.days).forEach(iso => years.add(Number(iso.slice(0, 4))));
-  state.trips.forEach(t => { years.add(Number(t.start.slice(0,4))); years.add(Number(t.end.slice(0,4))); });
-  const sorted = Array.from(years).sort((a, b) => a - b);
-  ['cal-year', 'stats-year', 'log-year'].forEach(id => {
+  const dataYears = new Set();
+  for (let y = 2018; y <= now.getFullYear() + 1; y++) dataYears.add(y);
+  Object.keys(state.days).forEach(iso => dataYears.add(Number(iso.slice(0, 4))));
+  state.trips.forEach(t => { dataYears.add(Number(t.start.slice(0, 4))); dataYears.add(Number(t.end.slice(0, 4))); });
+  const sortedData = Array.from(dataYears).sort((a, b) => a - b);
+  const calYears = [];
+  for (let y = 2018; y <= 2100; y++) calYears.push(y);
+  const configs = { 'cal-year': calYears, 'stats-year': sortedData, 'log-year': sortedData };
+  Object.keys(configs).forEach(id => {
     const sel = document.getElementById(id);
     const cur = sel.value;
+    const list = configs[id];
     sel.innerHTML = (id === 'log-year' ? '<option value="all">Tất cả năm</option>' : '') +
-      sorted.map(y => '<option value="' + y + '">' + y + '</option>').join('');
+      list.map(y => '<option value="' + y + '">' + y + '</option>').join('');
     if (cur && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;
     else sel.value = id === 'log-year' ? 'all' : String(now.getFullYear());
   });
@@ -675,6 +703,14 @@ function populateYearSelectors() {
 
 function findTripForDate(iso) {
   return state.trips.find(t => iso >= t.start && iso <= t.end);
+}
+
+function weekOfYear(date, refYear) {
+  const jan1 = new Date(refYear, 0, 1);
+  const jan1Monday = new Date(jan1);
+  jan1Monday.setDate(jan1.getDate() - weekdayIndexMon0(jan1));
+  const diffDays = Math.round((date - jan1Monday) / 86400000);
+  return Math.floor(diffDays / 7) + 1;
 }
 
 function renderCalendar() {
@@ -685,16 +721,30 @@ function renderCalendar() {
     const monthEl = document.createElement('div');
     monthEl.className = 'cal-month';
     const first = new Date(year, m - 1, 1);
-    const startOffset = weekdayIndexMon0(first);
     const total = daysInMonth(year, m);
-    let cellsHtml = '';
+    const last = new Date(year, m - 1, total);
+    let cellsHtml = '<div class="cal-wn cal-wn-head"></div>';
     WEEKDAY_LABELS.forEach(w => { cellsHtml += '<div class="cal-dow">' + w + '</div>'; });
-    for (let i = 0; i < startOffset; i++) cellsHtml += '<div class="cal-cell empty"></div>';
-    for (let d = 1; d <= total; d++) {
-      const iso = year + '-' + pad2(m) + '-' + pad2(d);
-      const code = getCode(iso);
-      const meta = CODES[code] || CODES.x;
-      cellsHtml += '<div class="cal-cell" data-date="' + iso + '" style="background:' + meta.color + ';color:' + meta.text + '" title="' + meta.label + '">' + d + '</div>';
+    const rowStart = new Date(first);
+    rowStart.setDate(first.getDate() - weekdayIndexMon0(first));
+    const cursor = new Date(rowStart);
+    while (cursor <= last) {
+      cellsHtml += '<div class="cal-wn" title="Tuần ' + weekOfYear(cursor, year) + '">' + weekOfYear(cursor, year) + '</div>';
+      for (let i = 0; i < 7; i++) {
+        if (cursor.getMonth() === m - 1 && cursor.getFullYear() === year) {
+          const iso = toISO(cursor);
+          const explicit = state.days[iso];
+          const meta = explicit ? CODES[explicit] : null;
+          const bg = meta ? meta.color : '#FFFFFF';
+          const fg = meta ? meta.text : '#B7BCC4';
+          const border = meta ? 'none' : '1px solid var(--line)';
+          const label = meta ? meta.label : 'Chưa đánh dấu';
+          cellsHtml += '<div class="cal-cell" data-date="' + iso + '" style="background:' + bg + ';color:' + fg + ';border:' + border + '" title="' + label + '">' + cursor.getDate() + '</div>';
+        } else {
+          cellsHtml += '<div class="cal-cell empty"></div>';
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
     }
     monthEl.innerHTML = '<h3>' + VN_MONTHS[m - 1] + '</h3><div class="cal-grid">' + cellsHtml + '</div>';
     grid.appendChild(monthEl);
@@ -731,10 +781,6 @@ function handleDayModalSave() {
   const modal = document.getElementById('day-modal');
   const iso = modal.dataset.date;
   const code = document.getElementById('day-modal-code').value;
-  if (code === 'ct') {
-    toast('Mã "Công tác" chỉ được gán qua chuyến công tác ở tab Nhập chuyến công tác.', true);
-    return;
-  }
   setCode(iso, code);
   saveState();
   closeModal('day-modal');
@@ -752,7 +798,7 @@ function renderLog() {
     (t.driver || '').toLowerCase().includes(search));
   const tbody = document.getElementById('log-tbody');
   if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9" class="empty-row">Chưa có chuyến công tác nào phù hợp.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-row">Chưa có chuyến công tác nào phù hợp.</td></tr>';
     return;
   }
   tbody.innerHTML = rows.map(t => (
@@ -765,6 +811,7 @@ function renderLog() {
     '<td>' + fmtVN(t.submit) + '</td>' +
     '<td>' + fmtVN(t.pay) + '</td>' +
     '<td class="num">' + (t.cost != null ? Number(t.cost).toLocaleString('vi-VN') : '—') + '</td>' +
+    '<td>' + escapeHtml(t.note || '—') + '</td>' +
     '<td class="row-actions"><button data-id="' + t.id + '" class="btn-edit">Sửa</button>' +
     '<button data-id="' + t.id + '" class="btn-delete">Xóa</button></td>' +
     '</tr>'
@@ -784,8 +831,61 @@ function renderLog() {
 }
 
 /* ===================== Stats view ===================== */
+const VN_MONTH_SHORT = ['Th.1','Th.2','Th.3','Th.4','Th.5','Th.6','Th.7','Th.8','Th.9','Th.10','Th.11','Th.12'];
+
+function computeMonthlyStats(year) {
+  const months = [];
+  for (let m = 1; m <= 12; m++) {
+    const total = daysInMonth(year, m);
+    let weekend = 0, actualWork = 0, xDays = 0, ctDays = 0, bDays = 0, leDays = 0, pDays = 0, omDays = 0;
+    for (let d = 1; d <= total; d++) {
+      const iso = year + '-' + pad2(m) + '-' + pad2(d);
+      if (isWeekend(iso)) weekend++;
+      const code = state.days[iso];
+      if (code === 'x') xDays++;
+      else if (code === 'ct') ctDays++;
+      else if (code === 'b') bDays++;
+      else if (code === 'le') leDays++;
+      else if (code === 'p') pDays++;
+      else if (code === 'om') omDays++;
+      if (code === 'x' || code === 'ct' || code === 'b') actualWork++;
+    }
+    months.push({ month: m, theoretical: total - weekend, actual: actualWork, xDays, ctDays, bDays, leDays, pDays, omDays, trips: 0, cost: 0 });
+  }
+  state.trips.forEach(t => {
+    const startY = Number(t.start.slice(0, 4));
+    const startM = Number(t.start.slice(5, 7));
+    if (startY === year) {
+      months[startM - 1].trips++;
+      months[startM - 1].cost += (t.cost || 0);
+    }
+  });
+  return months;
+}
+
+function renderMonthlyStats(year) {
+  const months = computeMonthlyStats(year);
+  const tbody = document.getElementById('stats-monthly-tbody');
+  tbody.innerHTML = months.map(mo => (
+    '<tr>' +
+    '<td>' + VN_MONTH_SHORT[mo.month - 1] + '</td>' +
+    '<td class="num">' + mo.theoretical + '</td>' +
+    '<td class="num">' + mo.actual + '</td>' +
+    '<td class="num">' + mo.xDays + '</td>' +
+    '<td class="num">' + mo.bDays + '</td>' +
+    '<td class="num">' + mo.leDays + '</td>' +
+    '<td class="num">' + mo.pDays + '</td>' +
+    '<td class="num">' + mo.omDays + '</td>' +
+    '<td class="num">' + mo.ctDays + '</td>' +
+    '<td class="num">' + mo.trips + '</td>' +
+    '<td class="num">' + (mo.cost ? Number(mo.cost).toLocaleString('vi-VN') : '—') + '</td>' +
+    '</tr>'
+  )).join('');
+}
+
 function renderStats() {
   const year = document.getElementById('stats-year').value;
+  renderMonthlyStats(Number(year));
   const perPerson = {};
   state.trips.forEach(t => {
     if (t.start.slice(0, 4) !== year) return;
