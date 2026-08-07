@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bảng chấm công — thanhhaivt1</title>
+<title>Theo dõi công tác — VNPT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -170,8 +170,8 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:center}
   <aside class="sidebar">
     <div class="brand">
       <div class="route-dots"><span></span><span></span><span></span></div>
-      <h1>Bảng chấm công</h1>
-      <p>Đội quân nhí nhố</p>
+      <h1>Theo dõi công tác</h1>
+      <p>Đội KTM · Radio Network Ops</p>
     </div>
     <button class="nav-btn active" data-view="entry"><span class="nav-ico">+</span> Nhập chuyến công tác</button>
     <button class="nav-btn" data-view="calendar"><span class="nav-ico">▦</span> Lịch</button>
@@ -1360,9 +1360,18 @@ function initDriveClientIfNeeded() {
   return true;
 }
 
+let driveSilentTimeoutTimer = null;
+
 function attemptSilentDriveLogin() {
   if (!driveTokenClient) return;
   isSilentDriveAttempt = true;
+  clearTimeout(driveSilentTimeoutTimer);
+  driveSilentTimeoutTimer = setTimeout(() => {
+    if (isSilentDriveAttempt) {
+      isSilentDriveAttempt = false;
+      driveStatusText('Không tự đăng nhập được — bấm "Đăng nhập Google & Kết nối" để đăng nhập thủ công.');
+    }
+  }, 8000);
   driveTokenClient.requestAccessToken({ prompt: '' });
 }
 
@@ -1390,6 +1399,7 @@ function handleDriveConnect() {
 }
 
 function handleDriveTokenResponse(resp) {
+  clearTimeout(driveSilentTimeoutTimer);
   const wasSilent = isSilentDriveAttempt;
   isSilentDriveAttempt = false;
   if (resp.error) {
