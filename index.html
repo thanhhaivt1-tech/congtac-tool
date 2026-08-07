@@ -1365,6 +1365,7 @@ let driveSilentTimeoutTimer = null;
 function attemptSilentDriveLogin() {
   if (!driveTokenClient) return;
   isSilentDriveAttempt = true;
+  driveStatusText('Đang tự động đăng nhập Google Drive...');
   clearTimeout(driveSilentTimeoutTimer);
   driveSilentTimeoutTimer = setTimeout(() => {
     if (isSilentDriveAttempt) {
@@ -1554,8 +1555,14 @@ function init() {
     const tryInit = () => {
       tries++;
       if (initDriveClientIfNeeded()) {
-        driveStatusText('Đang tự động đăng nhập Google Drive...');
-        attemptSilentDriveLogin();
+        driveStatusText('Sẽ tự động đăng nhập Google Drive ngay khi bạn thao tác đầu tiên trên trang...');
+        const triggerOnce = () => {
+          document.removeEventListener('click', triggerOnce);
+          document.removeEventListener('keydown', triggerOnce);
+          attemptSilentDriveLogin();
+        };
+        document.addEventListener('click', triggerOnce);
+        document.addEventListener('keydown', triggerOnce);
         return;
       }
       if (tries > 20) return;
