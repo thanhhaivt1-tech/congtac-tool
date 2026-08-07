@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Theo dõi công tác — thanhhaivt1</title>
+<title>Theo dõi công tác — VNPT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -171,7 +171,7 @@ td.num{font-family:'JetBrains Mono',monospace;text-align:center}
     <div class="brand">
       <div class="route-dots"><span></span><span></span><span></span></div>
       <h1>Theo dõi công tác</h1>
-      <p>Đội quân nhí nhố</p>
+      <p>Đội KTM · Radio Network Ops</p>
     </div>
     <button class="nav-btn active" data-view="entry"><span class="nav-ico">+</span> Nhập chuyến công tác</button>
     <button class="nav-btn" data-view="calendar"><span class="nav-ico">▦</span> Lịch</button>
@@ -1329,6 +1329,8 @@ let driveCfg = loadDriveCfg();
 let driveToken = null;
 let driveTokenClient = null;
 let driveSyncTimer = null;
+let driveRefreshTimer = null;
+let isSilentDriveAttempt = false;
 
 function loadDriveCfg() {
   try {
@@ -1358,6 +1360,18 @@ function initDriveClientIfNeeded() {
   return true;
 }
 
+function attemptSilentDriveLogin() {
+  if (!driveTokenClient) return;
+  isSilentDriveAttempt = true;
+  driveTokenClient.requestAccessToken({ prompt: '' });
+}
+
+function scheduleDriveTokenRefresh(expiresInMs) {
+  clearTimeout(driveRefreshTimer);
+  const refreshIn = Math.max(expiresInMs - 5 * 60 * 1000, 30 * 1000);
+  driveRefreshTimer = setTimeout(() => { attemptSilentDriveLogin(); }, refreshIn);
+}
+
 function handleDriveConnect() {
   if (location.protocol === 'file:') {
     toast('Trang đang mở trực tiếp từ máy (file://) — Google sẽ chặn đăng nhập. Cần host file này qua http(s) trước.', true);
@@ -1371,17 +1385,22 @@ function handleDriveConnect() {
     toast('Chưa tải được thư viện đăng nhập Google. Kiểm tra kết nối mạng rồi thử lại.', true);
     return;
   }
+  isSilentDriveAttempt = false;
   driveTokenClient.requestAccessToken({ prompt: 'consent' });
 }
 
 function handleDriveTokenResponse(resp) {
+  const wasSilent = isSilentDriveAttempt;
+  isSilentDriveAttempt = false;
   if (resp.error) {
-    toast('Đăng nhập Google thất bại: ' + resp.error, true);
+    if (!wasSilent) toast('Đăng nhập Google thất bại: ' + resp.error, true);
+    else driveStatusText('Chưa đăng nhập Google Drive (cần bấm "Đăng nhập lại" một lần trong phiên này).');
     return;
   }
   driveToken = { access_token: resp.access_token, expires_at: Date.now() + (resp.expires_in * 1000 - 60000) };
-  driveStatusText('Đã đăng nhập Google Drive.');
+  driveStatusText('Đã đăng nhập Google Drive' + (wasSilent ? ' (tự động).' : '.'));
   updateDriveUI(true);
+  scheduleDriveTokenRefresh(resp.expires_in * 1000);
   driveEnsureFileAndSync();
 }
 
@@ -1524,7 +1543,12 @@ function init() {
     let tries = 0;
     const tryInit = () => {
       tries++;
-      if (initDriveClientIfNeeded() || tries > 20) return;
+      if (initDriveClientIfNeeded()) {
+        driveStatusText('Đang tự động đăng nhập Google Drive...');
+        attemptSilentDriveLogin();
+        return;
+      }
+      if (tries > 20) return;
       setTimeout(tryInit, 300);
     };
     tryInit();
