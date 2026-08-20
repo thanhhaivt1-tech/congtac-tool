@@ -643,7 +643,7 @@ function solarToLunar(dd, mm, yy) {
 
 function lunarLabelFor(date) {
   const lun = solarToLunar(date.getDate(), date.getMonth() + 1, date.getFullYear());
-  if (lun.day === 1) return { text: lun.month + '/' + lun.day + (lun.leap ? 'N' : ''), first: true };
+  if (lun.day === 1) return { text: lun.day + '/' + lun.month + (lun.leap ? 'N' : ''), first: true };
   return { text: String(lun.day), first: false };
 }
 
